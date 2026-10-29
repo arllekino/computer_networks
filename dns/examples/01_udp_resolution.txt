@@ -1,0 +1,29 @@
+$ ./dns_resolver example.com A
+example.com.             300     IN  A       172.66.147.243
+example.com.             300     IN  A       104.20.23.154
+(exit 0)
+
+$ ./dns_resolver example.com A -d --no-cache
+;; Запрос: example.com. A, RD=0
+;; Начинаем с корня, серверов: 13
+;;
+;; Шаг 1: j.root-servers.net. (192.58.128.30), зона .
+;; -> UDP 192.58.128.30 (j.root-servers.net.): example.com. A, id 25115, 29 байт
+;; <- UDP: 505 байт за 413 мс, NOERROR, флаги [qr], ответов 0, полномочий 13, дополнительных 12
+;; Реферал на зону com., NS: 13, glue: 7
+;;
+;; Шаг 2: f.gtld-servers.net. (192.35.51.30), зона com.
+;; -> UDP 192.35.51.30 (f.gtld-servers.net.): example.com. A, id 54829, 29 байт
+;; <- UDP: 348 байт за 475 мс, NOERROR, флаги [qr], ответов 0, полномочий 2, дополнительных 12
+;; Реферал на зону example.com., NS: 6, glue: 6
+;;
+;; Шаг 3: hera.ns.cloudflare.com. (173.245.58.162), зона example.com.
+;; -> UDP 173.245.58.162 (hera.ns.cloudflare.com.): example.com. A, id 7143, 29 байт
+;; <- UDP: 61 байт за 461 мс, NOERROR, флаги [qr aa], ответов 2, полномочий 0, дополнительных 0
+;; Ответ: записей 2, aa
+;;
+;; Время: 1350 мс, UDP: 3, TCP: 0, TC: 0, ошибок: 0
+
+example.com.             300     IN  A       172.66.147.243
+example.com.             300     IN  A       104.20.23.154
+(exit 0)

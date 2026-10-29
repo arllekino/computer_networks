@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Лабораторная: веб-сервер</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+    <h1>Веб-сервер работает</h1>
+    <p>Эту страницу отдал собственный HTTP-сервер на C++: <code>socket, bind, listen, accept, read, write, close</code>.</p>
+
+    <h2>Проверка MIME-типов</h2>
+    <ul>
+        <li><code>text/html</code>: эта страница</li>
+        <li><code>text/css</code>: <a href="/style.css">style.css</a></li>
+        <li><code>image/png</code> и <code>image/jpeg</code>: картинки ниже</li>
+    </ul>
+
+    <div class="images">
+        <figure>
+            <img src="/gradient.png" alt="PNG-изображение">
+            <figcaption>gradient.png</figcaption>
+        </figure>
+        <figure>
+            <img src="/photo.jpg" alt="JPEG-изображение">
+            <figcaption>photo.jpg</figcaption>
+        </figure>
+    </div>
+
+    <h2>Ссылки</h2>
+    <ul>
+        <li><a href="/docs/">Вложенный каталог (index.html)</a></li>
+        <li><a href="/missing.html">Несуществующая страница (404)</a></li>
+    </ul>
+</main>
+</body>
+</html>

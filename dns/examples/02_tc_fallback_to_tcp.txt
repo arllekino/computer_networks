@@ -1,0 +1,42 @@
+$ ./dns_resolver google.com TXT -d --no-cache
+;; Запрос: google.com. TXT, RD=0
+;; Начинаем с корня, серверов: 13
+;;
+;; Шаг 1: j.root-servers.net. (192.58.128.30), зона .
+;; -> UDP 192.58.128.30 (j.root-servers.net.): google.com. TXT, id 28571, 28 байт
+;; <- UDP: 504 байт за 815 мс, NOERROR, флаги [qr], ответов 0, полномочий 13, дополнительных 12
+;; Реферал на зону com., NS: 13, glue: 7
+;;
+;; Шаг 2: d.gtld-servers.net. (192.31.80.30), зона com.
+;; -> UDP 192.31.80.30 (d.gtld-servers.net.): google.com. TXT, id 36508, 28 байт
+;; <- UDP: 276 байт за 617 мс, NOERROR, флаги [qr], ответов 0, полномочий 4, дополнительных 8
+;; Реферал на зону google.com., NS: 4, glue: 4
+;;
+;; Шаг 3: ns4.google.com. (216.239.38.10), зона google.com.
+;; -> UDP 216.239.38.10 (ns4.google.com.): google.com. TXT, id 36585, 28 байт
+;; <- UDP: 409 байт за 385 мс, NOERROR, флаги [qr aa tc], ответов 6, полномочий 0, дополнительных 0
+;; TC=1 (лимит 512 байт, получено 409), повтор по TCP
+;; -> TCP 216.239.38.10:53: google.com. TXT, id 58258, 28 байт + 2 байта длины
+;; <- TCP: 1176 байт за 338 мс, NOERROR, флаги [qr aa], ответов 17, полномочий 0, дополнительных 0
+;; Ответ: записей 17, aa
+;;
+;; Время: 2158 мс, UDP: 3, TCP: 1, TC: 1, ошибок: 0
+
+google.com.              300     IN  TXT     "cisco-ci-domain-verification=47c38bc8c4b74b7233e9053220c1bbe76bcc1cd33c7acf7acd36cd6a5332004b"
+google.com.              300     IN  TXT     "onetrust-domain-verification=0d477fe608074e6f9c12bca7826035cc"
+google.com.              300     IN  TXT     "google-site-verification=4ibFUgB-wXLQ_S7vsXVomSTVamuOXBiVAzpR5IZ87D0"
+google.com.              300     IN  TXT     "google-site-verification=TV9-DBe4R80X4v0M4U_bd_J9cpOJM0nikft0jAgjmsQ"
+google.com.              300     IN  TXT     "MS=E4A68B9AB2BB9670BCE15412F62916164C0B20BB"
+google.com.              300     IN  TXT     "globalsign-smime-dv=CDYX+XFHUw2wml6/Gb8+59BsH31KzUr6c1l2BPvqKX8="
+google.com.              300     IN  TXT     "google-site-verification=wD8N7i1JTNTkezJ49swvWW48f8_9xveREV4oB-0Hf5o"
+google.com.              300     IN  TXT     "_r4rd1pvwyrpi7sw4a3hzmw8e51yh9td"
+google.com.              300     IN  TXT     "onetrust-domain-verification=6d685f1d41a94696ad7ef771f68993e0"
+google.com.              300     IN  TXT     "docusign=1b0a6754-49b1-4db5-8540-d2c12664b289"
+google.com.              300     IN  TXT     "work-accounts-domain-verification=Tcj6JjIMZOw2KsSEw2Nt2rLae89tN6"
+google.com.              300     IN  TXT     "v=spf1 include:_spf.google.com ~all"
+google.com.              300     IN  TXT     "apple-domain-verification=30afIBcvSuDV2PLX"
+google.com.              300     IN  TXT     "arcules-domain-verification=2R4t5G7nI6tRCo61lpxxbLksPYstxhGmtV75cpr8x9K"
+google.com.              300     IN  TXT     "docusign=05958488-4752-4ef2-95eb-aa7ba8a3bd0e"
+google.com.              300     IN  TXT     "Z29vZ2xl"
+google.com.              300     IN  TXT     "facebook-domain-verification=22rm551cu4k0ab0bxsw536tlds4h95"
+(exit 0)

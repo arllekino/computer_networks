@@ -1,0 +1,98 @@
+$ ./dns_resolver example.com AAAA -d
+;; Запрос: example.com. AAAA, RD=0
+;; Начинаем с корня, серверов: 13
+;;
+;; Шаг 1: a.root-servers.net. (198.41.0.4), зона .
+;; -> UDP 198.41.0.4 (a.root-servers.net.): example.com. AAAA, id 34718, 29 байт
+;; <- UDP: 489 байт за 326 мс, NOERROR, флаги [qr tc], ответов 0, полномочий 13, дополнительных 11
+;; TC=1 (лимит 512 байт, получено 489), повтор по TCP
+;; -> TCP 198.41.0.4:53: example.com. AAAA, id 55544, 29 байт + 2 байта длины
+;; <- TCP: 825 байт за 521 мс, NOERROR, флаги [qr], ответов 0, полномочий 13, дополнительных 26
+;; Реферал на зону com., NS: 13, glue: 13
+;;
+;; Шаг 2: f.gtld-servers.net. (192.35.51.30), зона com.
+;; -> UDP 192.35.51.30 (f.gtld-servers.net.): example.com. AAAA, id 43538, 29 байт
+;; <- UDP: 348 байт за 411 мс, NOERROR, флаги [qr], ответов 0, полномочий 2, дополнительных 12
+;; Реферал на зону example.com., NS: 6, glue: 6
+;;
+;; Шаг 3: hera.ns.cloudflare.com. (173.245.58.162), зона example.com.
+;; -> UDP 173.245.58.162 (hera.ns.cloudflare.com.): example.com. AAAA, id 40204, 29 байт
+;; <- UDP: 85 байт за 381 мс, NOERROR, флаги [qr aa], ответов 2, полномочий 0, дополнительных 0
+;; Ответ: записей 2, aa
+;;
+;; Время: 1641 мс, UDP: 3, TCP: 1, TC: 1, ошибок: 0
+
+example.com.             300     IN  AAAA    2606:4700:10::ac42:93f3
+example.com.             300     IN  AAAA    2606:4700:10::6814:179a
+(exit 0)
+
+$ ./dns_resolver example.com AAAA -d
+;; Запрос: example.com. AAAA, RD=0
+;; Кэш: example.com. AAAA, TTL 300
+;;
+;; Время: 0 мс, UDP: 0, TCP: 0, TC: 0, ошибок: 0, из кэша
+
+example.com.             300     IN  AAAA    2606:4700:10::ac42:93f3
+example.com.             300     IN  AAAA    2606:4700:10::6814:179a
+(exit 0)
+
+$ ./dns_resolver www.example.com A -d
+;; Запрос: www.example.com. A, RD=0
+;; Кэш: серверы зоны example.com.
+;;
+;; Шаг 1: hera.ns.cloudflare.com. (173.245.58.162), зона example.com.
+;; -> UDP 173.245.58.162 (hera.ns.cloudflare.com.): www.example.com. A, id 61141, 33 байт
+;; <- UDP: 65 байт за 369 мс, NOERROR, флаги [qr aa], ответов 2, полномочий 0, дополнительных 0
+;; Ответ: записей 2, aa
+;;
+;; Время: 369 мс, UDP: 1, TCP: 0, TC: 0, ошибок: 0
+
+www.example.com.         300     IN  A       104.20.23.154
+www.example.com.         300     IN  A       172.66.147.243
+(exit 0)
+
+$ ./dns_resolver --cache-show
+a.gtld-servers.net.      172799  IN  A       192.5.6.30
+b.gtld-servers.net.      172799  IN  A       192.33.14.30
+c.gtld-servers.net.      172799  IN  A       192.26.92.30
+com.                     172799  IN  NS      l.gtld-servers.net.
+com.                     172799  IN  NS      j.gtld-servers.net.
+com.                     172799  IN  NS      h.gtld-servers.net.
+com.                     172799  IN  NS      d.gtld-servers.net.
+com.                     172799  IN  NS      b.gtld-servers.net.
+com.                     172799  IN  NS      f.gtld-servers.net.
+com.                     172799  IN  NS      k.gtld-servers.net.
+com.                     172799  IN  NS      m.gtld-servers.net.
+com.                     172799  IN  NS      i.gtld-servers.net.
+com.                     172799  IN  NS      g.gtld-servers.net.
+com.                     172799  IN  NS      a.gtld-servers.net.
+com.                     172799  IN  NS      c.gtld-servers.net.
+com.                     172799  IN  NS      e.gtld-servers.net.
+d.gtld-servers.net.      172799  IN  A       192.31.80.30
+e.gtld-servers.net.      172799  IN  A       192.12.94.30
+elliott.ns.cloudflare.com. 172799  IN  A       108.162.195.228
+elliott.ns.cloudflare.com. 172799  IN  A       162.159.44.228
+elliott.ns.cloudflare.com. 172799  IN  A       172.64.35.228
+example.com.             172799  IN  NS      hera.ns.cloudflare.com.
+example.com.             172799  IN  NS      elliott.ns.cloudflare.com.
+example.com.             299     IN  AAAA    2606:4700:10::ac42:93f3
+example.com.             299     IN  AAAA    2606:4700:10::6814:179a
+f.gtld-servers.net.      172799  IN  A       192.35.51.30
+g.gtld-servers.net.      172799  IN  A       192.42.93.30
+h.gtld-servers.net.      172799  IN  A       192.54.112.30
+hera.ns.cloudflare.com.  172799  IN  A       108.162.192.162
+hera.ns.cloudflare.com.  172799  IN  A       172.64.32.162
+hera.ns.cloudflare.com.  172799  IN  A       173.245.58.162
+i.gtld-servers.net.      172799  IN  A       192.43.172.30
+j.gtld-servers.net.      172799  IN  A       192.48.79.30
+k.gtld-servers.net.      172799  IN  A       192.52.178.30
+l.gtld-servers.net.      172799  IN  A       192.41.162.30
+m.gtld-servers.net.      172799  IN  A       192.55.83.30
+www.example.com.         300     IN  A       104.20.23.154
+www.example.com.         300     IN  A       172.66.147.243
+;; записей в кэше: 38 (~/.dns_resolver_cache)
+(exit 0)
+
+$ ./dns_resolver --cache-clear
+Кэш очищен: ~/.dns_resolver_cache
+(exit 0)

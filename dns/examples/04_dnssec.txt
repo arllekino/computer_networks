@@ -1,0 +1,27 @@
+$ ./dns_resolver example.com DNSSEC -d --no-cache
+;; Запрос: example.com. DNSKEY +DO, RD=0
+;; Начинаем с корня, серверов: 13
+;;
+;; Шаг 1: c.root-servers.net. (192.33.4.12), зона .
+;; -> UDP 192.33.4.12 (c.root-servers.net.): example.com. DNSKEY, id 15431, 40 байт, EDNS 1232 +DO
+;; <- UDP: 1171 байт за 353 мс, NOERROR, флаги [qr], ответов 0, полномочий 15, дополнительных 26
+;; Реферал на зону com., NS: 13, glue: 13
+;;
+;; Шаг 2: l.gtld-servers.net. (192.41.162.30), зона com.
+;; -> UDP 192.41.162.30 (l.gtld-servers.net.): example.com. DNSKEY, id 6921, 40 байт, EDNS 1232 +DO
+;; <- UDP: 506 байт за 456 мс, NOERROR, флаги [qr], ответов 0, полномочий 4, дополнительных 12
+;; Реферал на зону example.com., NS: 6, glue: 6
+;;
+;; Шаг 3: hera.ns.cloudflare.com. (108.162.192.162), зона example.com.
+;; -> UDP 108.162.192.162 (hera.ns.cloudflare.com.): example.com. DNSKEY, id 837, 40 байт, EDNS 1232 +DO
+;; <- UDP: 467 байт за 468 мс, NOERROR, флаги [qr aa], ответов 5, полномочий 0, дополнительных 0
+;; Ответ: записей 5, aa
+;;
+;; Время: 1278 мс, UDP: 3, TCP: 0, TC: 0, ошибок: 0
+
+example.com.             3600    IN  DNSKEY  257 3 13 mdsswUyr3DPW132mOi8V9xESWE8jTo0dxCjjnopKl+GqJxpVXckHAeF+KkxLbxILfDLUT0rAK9iUzy1L53eKGQ== ; KSK
+example.com.             3600    IN  DNSKEY  256 3 13 oJMRESz5E4gYzS/q6XDrvU1qMPYIjCWzJaOau8XNEZeqCYKD5ar0IRd8KqXXFJkqmVfRvMGPmM1x8fGAa2XhSA== ; ZSK
+example.com.             3600    IN  DNSKEY  256 3 13 kxipjoIbNZDsWqEKaYaGq6fM/XThrRp1ue6AV9R/n3eWxpGCeCWJb47PEEEj/Q6VAYFW/7UFo5mXoZfxKYZa3A== ; ZSK
+example.com.             3600    IN  DNSKEY  256 3 13 MjyZielP0GqniI1+j+wAG/3t0ImDDIlj1CxR0oobkZQHSKH2Fqx6tm2NcYu57POJ83SzCWLkqIjZHS1mh5wbaw== ; ZSK
+example.com.             3600    IN  RRSIG   DNSKEY 13 2 3600 20261219174648 20261019174648 2371 example.com. 2TEXC2IlxVWnyfgbUxPMOiYLGWb2CK4ky4OGNH2rsGktVnhEtxt9e2PhMC9wBYmn67JcbO9xH7ikeBzDoH62/g==
+(exit 0)

@@ -1,0 +1,53 @@
+$ ./dns_resolver no-such-domain-lab9-test.com A
+Домен no-such-domain-lab9-test.com. не существует (NXDOMAIN)
+(exit 1)
+
+$ ./dns_resolver github.com AAAA
+У github.com. нет записей типа AAAA (NODATA)
+(exit 1)
+
+$ ./dns_resolver example.org A -d --no-cache
+;; Запрос: example.org. A, RD=0
+;; Начинаем с корня, серверов: 13
+;;
+;; Шаг 1: j.root-servers.net. (192.58.128.30), зона .
+;; -> UDP 192.58.128.30 (j.root-servers.net.): example.org. A, id 23509, 29 байт
+;; <- UDP: 473 байт за 541 мс, NOERROR, флаги [qr], ответов 0, полномочий 6, дополнительных 12
+;; Реферал на зону org., NS: 6, glue: 6
+;;
+;; Шаг 2: a2.org.afilias-nst.info. (199.249.112.1), зона org.
+;; -> UDP 199.249.112.1 (a2.org.afilias-nst.info.): example.org. A, id 42657, 29 байт
+;; <- UDP: 88 байт за 901 мс, NOERROR, флаги [qr], ответов 0, полномочий 2, дополнительных 0
+;; Реферал на зону example.org., NS: 2, glue: 0
+;; Нет glue для katelyn.ns.cloudflare.com., разрешаем отдельно
+;;     Начинаем с корня, серверов: 13
+;;
+;;     Шаг 3: k.root-servers.net. (193.0.14.129), зона .
+;;     -> UDP 193.0.14.129 (k.root-servers.net.): katelyn.ns.cloudflare.com. A, id 48180, 43 байт
+;;     <- UDP: 503 байт за 710 мс, NOERROR, флаги [qr], ответов 0, полномочий 13, дополнительных 14
+;;     Реферал на зону com., NS: 13, glue: 13
+;;
+;;     Шаг 4: a.gtld-servers.net. (192.5.6.30), зона com.
+;;     -> UDP 192.5.6.30 (a.gtld-servers.net.): katelyn.ns.cloudflare.com. A, id 49907, 43 байт
+;;     <- UDP: 501 байт за 503 мс, NOERROR, флаги [qr tc], ответов 0, полномочий 5, дополнительных 17
+;;     TC=1 (лимит 512 байт, получено 501), повтор по TCP
+;;     -> TCP 192.5.6.30:53: katelyn.ns.cloudflare.com. A, id 46977, 43 байт + 2 байта длины
+;;     <- TCP: 573 байт за 990 мс, NOERROR, флаги [qr], ответов 0, полномочий 5, дополнительных 20
+;;     Реферал на зону cloudflare.com., NS: 10, glue: 10
+;;
+;;     Шаг 5: ns7.cloudflare.com. (162.159.4.8), зона cloudflare.com.
+;;     -> UDP 162.159.4.8 (ns7.cloudflare.com.): katelyn.ns.cloudflare.com. A, id 9274, 43 байт
+;;     <- UDP: 91 байт за 790 мс, NOERROR, флаги [qr aa], ответов 3, полномочий 0, дополнительных 0
+;;     Ответ: записей 3, aa
+;; katelyn.ns.cloudflare.com. = 108.162.194.235
+;;
+;; Шаг 6: katelyn.ns.cloudflare.com. (108.162.194.235), зона example.org.
+;; -> UDP 108.162.194.235 (katelyn.ns.cloudflare.com.): example.org. A, id 46027, 29 байт
+;; <- UDP: 61 байт за 557 мс, NOERROR, флаги [qr aa], ответов 2, полномочий 0, дополнительных 0
+;; Ответ: записей 2, aa
+;;
+;; Время: 4996 мс, UDP: 6, TCP: 1, TC: 1, ошибок: 0
+
+example.org.             300     IN  A       172.66.157.237
+example.org.             300     IN  A       104.20.26.136
+(exit 0)
