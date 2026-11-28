@@ -1,0 +1,37 @@
+Локальный тестовый стенд: HTTP-сервер 127.0.0.1:8000, прокси 127.0.0.1:8888.
+
+8 одновременных клиентов: 0.132437 s
+MISS: 0.126194 s; HIT: 0.000638 s
+
+Proxy http://127.0.0.1:8888, workers=8
+GET 127.0.0.1:8000/slow4
+GET 127.0.0.1:8000/slow1
+GET 127.0.0.1:8000/slow0
+GET 127.0.0.1:8000/slow2
+MISS 127.0.0.1:8000/slow0
+MISS 127.0.0.1:8000/slow2
+MISS 127.0.0.1:8000/slow4
+MISS 127.0.0.1:8000/slow1
+GET 127.0.0.1:8000/slow3
+GET 127.0.0.1:8000/slow6
+MISS 127.0.0.1:8000/slow3
+MISS 127.0.0.1:8000/slow6
+GET 127.0.0.1:8000/slow5
+GET 127.0.0.1:8000/slow7
+MISS 127.0.0.1:8000/slow5
+MISS 127.0.0.1:8000/slow7
+DONE bytes=167 ms=123
+DONE bytes=167 ms=123
+DONE bytes=167 ms=123
+DONE bytes=167 ms=123
+DONE bytes=167 ms=123
+DONE bytes=167 ms=126
+DONE bytes=167 ms=126
+DONE bytes=167 ms=127
+GET 127.0.0.1:8000/slow-cache
+MISS 127.0.0.1:8000/slow-cache
+DONE bytes=172 ms=125
+GET 127.0.0.1:8000/slow-cache
+HIT 127.0.0.1:8000/slow-cache
+DONE bytes=172 ms=0
+Статистика: запросов=10 HIT=1 MISS=9 ошибок=0 отклонено=0

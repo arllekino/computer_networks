@@ -1,0 +1,395 @@
+bytes=32768 sha256=e11360251d1173650cdcd20f111d8f1ca2e412f572e8b36a4dc067121c1799b8
+Побайтовое сравнение: OK
+
+SENDER
+SEND type=1 seq=0 delay=14ms
+TIMEOUT control
+SEND type=1 seq=0 delay=20ms
+TIMEOUT control
+SEND type=1 seq=0 delay=10ms
+TIMEOUT control
+SEND type=1 seq=0 delay=35ms
+RECV type=2 seq=0
+START: 32768 байт, 32 пакетов, SR window=16
+DROP type=3 seq=0
+DROP type=3 seq=1
+DROP type=3 seq=2
+CORRUPT type=3 seq=3
+SEND type=3 seq=3 delay=23ms
+DROP type=3 seq=4
+CORRUPT type=3 seq=5
+SEND type=3 seq=5 delay=20ms
+SEND type=3 seq=6 delay=21ms
+SEND type=3 seq=7 delay=26ms
+SEND type=3 seq=8 delay=27ms
+SEND type=3 seq=9 delay=14ms
+SEND type=3 seq=10 delay=2ms
+SEND type=3 seq=11 delay=20ms
+SEND type=3 seq=12 delay=17ms
+DROP type=3 seq=13
+SEND type=3 seq=14 delay=13ms
+DROP type=3 seq=15
+RECV type=4 seq=14
+ACK seq=14
+Прогресс: 3% (base=0)
+RECV type=4 seq=10
+ACK seq=10
+IGNORE invalid/checksum
+RECV type=4 seq=12
+ACK seq=12
+RECV type=4 seq=6
+ACK seq=6
+Прогресс: 12% (base=0)
+RECV type=4 seq=7
+ACK seq=7
+TIMEOUT seq=0
+SEND type=3 seq=0 delay=1ms
+TIMEOUT seq=1
+SEND type=3 seq=1 delay=6ms
+TIMEOUT seq=2
+SEND type=3 seq=2 delay=34ms
+TIMEOUT seq=3
+SEND type=3 seq=3 delay=35ms
+TIMEOUT seq=4
+CORRUPT type=3 seq=4
+SEND type=3 seq=4 delay=1ms
+TIMEOUT seq=5
+DROP type=3 seq=5
+TIMEOUT seq=8
+CORRUPT type=3 seq=8
+SEND type=3 seq=8 delay=28ms
+TIMEOUT seq=9
+SEND type=3 seq=9 delay=25ms
+TIMEOUT seq=11
+SEND type=3 seq=11 delay=9ms
+TIMEOUT seq=13
+SEND type=3 seq=13 delay=13ms
+TIMEOUT seq=15
+SEND type=3 seq=15 delay=14ms
+RECV type=4 seq=0
+ACK seq=0
+SEND type=3 seq=16 delay=22ms
+IGNORE invalid/checksum
+RECV type=4 seq=13
+ACK seq=13
+Прогресс: 21% (base=1)
+RECV type=4 seq=11
+ACK seq=11
+RECV type=4 seq=3
+ACK seq=3
+RECV type=4 seq=15
+ACK seq=15
+Прогресс: 31% (base=1)
+RECV type=4 seq=16
+ACK seq=16
+RECV type=4 seq=9
+ACK seq=9
+IGNORE invalid/checksum
+TIMEOUT seq=1
+SEND type=3 seq=1 delay=20ms
+TIMEOUT seq=2
+SEND type=3 seq=2 delay=23ms
+TIMEOUT seq=4
+DROP type=3 seq=4
+TIMEOUT seq=5
+SEND type=3 seq=5 delay=28ms
+TIMEOUT seq=8
+DROP type=3 seq=8
+RECV type=4 seq=1
+ACK seq=1
+Прогресс: 40% (base=2)
+SEND type=3 seq=17 delay=24ms
+RECV type=4 seq=2
+ACK seq=2
+SEND type=3 seq=18 delay=23ms
+DROP type=3 seq=19
+TIMEOUT seq=4
+DROP type=3 seq=4
+TIMEOUT seq=5
+SEND type=3 seq=5 delay=10ms
+TIMEOUT seq=8
+SEND type=3 seq=8 delay=34ms
+RECV type=4 seq=17
+ACK seq=17
+TIMEOUT seq=18
+SEND type=3 seq=18 delay=4ms
+TIMEOUT seq=19
+SEND type=3 seq=19 delay=6ms
+TIMEOUT seq=4
+SEND type=3 seq=4 delay=11ms
+TIMEOUT seq=5
+SEND type=3 seq=5 delay=22ms
+TIMEOUT seq=8
+SEND type=3 seq=8 delay=34ms
+RECV type=4 seq=5
+ACK seq=5
+Прогресс: 50% (base=4)
+TIMEOUT seq=18
+SEND type=3 seq=18 delay=26ms
+TIMEOUT seq=19
+SEND type=3 seq=19 delay=34ms
+TIMEOUT seq=4
+SEND type=3 seq=4 delay=2ms
+TIMEOUT seq=8
+DROP type=3 seq=8
+RECV type=4 seq=8
+ACK seq=8
+RECV type=4 seq=4
+ACK seq=4
+DROP type=3 seq=20
+SEND type=3 seq=21 delay=26ms
+DROP type=3 seq=22
+SEND type=3 seq=23 delay=25ms
+SEND type=3 seq=24 delay=31ms
+SEND type=3 seq=25 delay=3ms
+SEND type=3 seq=26 delay=14ms
+SEND type=3 seq=27 delay=35ms
+DROP type=3 seq=28
+SEND type=3 seq=29 delay=21ms
+DROP type=3 seq=30
+SEND type=3 seq=31 delay=5ms
+RECV type=4 seq=26
+ACK seq=26
+IGNORE invalid/checksum
+RECV type=4 seq=23
+ACK seq=23
+Прогресс: 62% (base=18)
+RECV type=4 seq=18
+ACK seq=18
+RECV type=4 seq=19
+ACK seq=19
+RECV type=4 seq=21
+ACK seq=21
+Прогресс: 71% (base=20)
+RECV type=4 seq=31
+ACK seq=31
+TIMEOUT seq=20
+DROP type=3 seq=20
+TIMEOUT seq=22
+DROP type=3 seq=22
+TIMEOUT seq=24
+SEND type=3 seq=24 delay=29ms
+TIMEOUT seq=25
+SEND type=3 seq=25 delay=27ms
+TIMEOUT seq=27
+SEND type=3 seq=27 delay=32ms
+TIMEOUT seq=28
+DROP type=3 seq=28
+TIMEOUT seq=29
+DROP type=3 seq=29
+TIMEOUT seq=30
+SEND type=3 seq=30 delay=2ms
+RECV type=4 seq=24
+ACK seq=24
+RECV type=4 seq=30
+ACK seq=30
+Прогресс: 81% (base=20)
+RECV type=4 seq=25
+ACK seq=25
+TIMEOUT seq=20
+SEND type=3 seq=20 delay=26ms
+TIMEOUT seq=22
+DROP type=3 seq=22
+TIMEOUT seq=27
+SEND type=3 seq=27 delay=32ms
+TIMEOUT seq=28
+SEND type=3 seq=28 delay=23ms
+TIMEOUT seq=29
+SEND type=3 seq=29 delay=31ms
+RECV type=4 seq=27
+ACK seq=27
+RECV type=4 seq=28
+ACK seq=28
+Прогресс: 90% (base=20)
+TIMEOUT seq=20
+SEND type=3 seq=20 delay=11ms
+TIMEOUT seq=22
+CORRUPT type=3 seq=22
+SEND type=3 seq=22 delay=2ms
+TIMEOUT seq=29
+SEND type=3 seq=29 delay=1ms
+RECV type=4 seq=20
+ACK seq=20
+RECV type=4 seq=29
+ACK seq=29
+TIMEOUT seq=22
+DROP type=3 seq=22
+TIMEOUT seq=22
+SEND type=3 seq=22 delay=22ms
+RECV type=4 seq=22
+ACK seq=22
+Прогресс: 100% (base=32)
+SEND type=5 seq=32 delay=0ms
+RECV type=6 seq=32
+Готово: 32768 байт за 0.902 с, 35.458 KiB/s, повторов DATA: 46
+Датаграмм отправлено (с повторами): 83, симулировано потерь: 22 (26.506%)
+
+RECEIVER
+Ожидание START
+RECV type=1 seq=0
+START: 32768 байт, window=16
+DROP type=2 seq=0
+RECV type=1 seq=0
+DROP type=2 seq=0
+RECV type=1 seq=0
+DROP type=2 seq=0
+RECV type=1 seq=0
+SEND type=2 seq=0 delay=22ms
+RECV type=3 seq=10
+SEND type=4 seq=10 delay=20ms
+WINDOW base=0
+RECV type=3 seq=14
+SEND type=4 seq=14 delay=1ms
+WINDOW base=0
+RECV type=3 seq=9
+DROP type=4 seq=9
+WINDOW base=0
+RECV type=3 seq=12
+SEND type=4 seq=12 delay=10ms
+WINDOW base=0
+IGNORE invalid/checksum
+RECV type=3 seq=11
+CORRUPT type=4 seq=11
+SEND type=4 seq=11 delay=6ms
+WINDOW base=0
+RECV type=3 seq=6
+SEND type=4 seq=6 delay=27ms
+WINDOW base=0
+IGNORE invalid/checksum
+RECV type=3 seq=7
+SEND type=4 seq=7 delay=30ms
+WINDOW base=0
+RECV type=3 seq=8
+DROP type=4 seq=8
+WINDOW base=0
+RECV type=3 seq=0
+SEND type=4 seq=0 delay=5ms
+WINDOW base=1
+IGNORE invalid/checksum
+RECV type=3 seq=1
+CORRUPT type=4 seq=1
+SEND type=4 seq=1 delay=13ms
+WINDOW base=2
+RECV type=3 seq=11
+SEND type=4 seq=11 delay=19ms
+WINDOW base=2
+RECV type=3 seq=13
+SEND type=4 seq=13 delay=8ms
+WINDOW base=2
+RECV type=3 seq=15
+SEND type=4 seq=15 delay=23ms
+WINDOW base=2
+RECV type=3 seq=9
+SEND type=4 seq=9 delay=27ms
+WINDOW base=2
+IGNORE invalid/checksum
+RECV type=3 seq=16
+SEND type=4 seq=16 delay=15ms
+WINDOW base=2
+RECV type=3 seq=2
+CORRUPT type=4 seq=2
+SEND type=4 seq=2 delay=24ms
+WINDOW base=3
+RECV type=3 seq=3
+SEND type=4 seq=3 delay=0ms
+WINDOW base=4
+RECV type=3 seq=1
+SEND type=4 seq=1 delay=15ms
+RECV type=3 seq=2
+SEND type=4 seq=2 delay=29ms
+RECV type=3 seq=5
+DROP type=4 seq=5
+WINDOW base=4
+RECV type=3 seq=17
+SEND type=4 seq=17 delay=19ms
+WINDOW base=4
+RECV type=3 seq=5
+DROP type=4 seq=5
+WINDOW base=4
+RECV type=3 seq=18
+DROP type=4 seq=18
+WINDOW base=4
+RECV type=3 seq=8
+DROP type=4 seq=8
+WINDOW base=4
+RECV type=3 seq=18
+DROP type=4 seq=18
+WINDOW base=4
+RECV type=3 seq=19
+DROP type=4 seq=19
+WINDOW base=4
+RECV type=3 seq=4
+DROP type=4 seq=4
+WINDOW base=20
+RECV type=3 seq=5
+SEND type=4 seq=5 delay=3ms
+RECV type=3 seq=8
+SEND type=4 seq=8 delay=35ms
+RECV type=3 seq=4
+SEND type=4 seq=4 delay=13ms
+RECV type=3 seq=25
+DROP type=4 seq=25
+WINDOW base=20
+RECV type=3 seq=31
+SEND type=4 seq=31 delay=35ms
+WINDOW base=20
+RECV type=3 seq=18
+SEND type=4 seq=18 delay=24ms
+RECV type=3 seq=19
+SEND type=4 seq=19 delay=18ms
+RECV type=3 seq=26
+SEND type=4 seq=26 delay=1ms
+WINDOW base=20
+RECV type=3 seq=29
+CORRUPT type=4 seq=29
+SEND type=4 seq=29 delay=2ms
+WINDOW base=20
+RECV type=3 seq=23
+SEND type=4 seq=23 delay=3ms
+WINDOW base=20
+RECV type=3 seq=21
+SEND type=4 seq=21 delay=14ms
+WINDOW base=20
+RECV type=3 seq=24
+DROP type=4 seq=24
+WINDOW base=20
+RECV type=3 seq=27
+DROP type=4 seq=27
+WINDOW base=20
+RECV type=3 seq=30
+SEND type=4 seq=30 delay=35ms
+WINDOW base=20
+RECV type=3 seq=25
+SEND type=4 seq=25 delay=24ms
+WINDOW base=20
+RECV type=3 seq=24
+SEND type=4 seq=24 delay=6ms
+WINDOW base=20
+RECV type=3 seq=27
+SEND type=4 seq=27 delay=34ms
+WINDOW base=20
+RECV type=3 seq=28
+SEND type=4 seq=28 delay=15ms
+WINDOW base=20
+RECV type=3 seq=20
+DROP type=4 seq=20
+WINDOW base=22
+RECV type=3 seq=29
+DROP type=4 seq=29
+WINDOW base=22
+RECV type=3 seq=27
+DROP type=4 seq=27
+WINDOW base=22
+RECV type=3 seq=29
+SEND type=4 seq=29 delay=32ms
+WINDOW base=22
+IGNORE invalid/checksum
+RECV type=3 seq=20
+SEND type=4 seq=20 delay=10ms
+RECV type=3 seq=22
+SEND type=4 seq=22 delay=1ms
+WINDOW base=32
+RECV type=5 seq=32
+Файл сохранён: 32768 байт
+SEND type=6 seq=32 delay=6ms
+Датаграмм отправлено (с повторами): 56, симулировано потерь: 18 (32.1429%)

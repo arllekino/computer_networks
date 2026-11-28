@@ -1,0 +1,5 @@
+Request timed out (seq=1)
+Request timed out (seq=2)
+Request timed out (seq=3)
+--- Статистика ping ---
+Отправлено: 3, Получено: 0, Потеряно: 3 (100%)

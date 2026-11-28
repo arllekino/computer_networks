@@ -1,0 +1,25 @@
+Локальный тестовый стенд: HTTP-сервер 127.0.0.1:8000, прокси 127.0.0.1:8888.
+
+Proxy http://127.0.0.1:8888, workers=8
+GET 127.0.0.1:8000/chunked
+MISS 127.0.0.1:8000/chunked
+DONE bytes=62 ms=0
+GET 127.0.0.1:8000/truncated
+MISS 127.0.0.1:8000/truncated
+ERROR 502 Обрезанное тело ответа
+GET 127.0.0.1:8000/truncated
+MISS 127.0.0.1:8000/truncated
+ERROR 502 Обрезанное тело ответа
+GET 127.0.0.1:8000/timeout
+MISS 127.0.0.1:8000/timeout
+ERROR 504 Тайм-аут чтения
+GET 127.0.0.1:8000/missing
+MISS 127.0.0.1:8000/missing
+DONE bytes=176 ms=4
+ERROR 501 Поддерживается GET по HTTP
+ERROR 400 Некорректный порт
+ERROR 400 Повторный заголовок: host
+GET 127.0.0.1:8000/gateway
+MISS 127.0.0.1:8000/gateway
+DONE bytes=169 ms=1
+Статистика: запросов=9 HIT=0 MISS=6 ошибок=6 отклонено=0

@@ -1,0 +1,53 @@
+$ ./build/proxy/proxy_server 8888 --cache proxy/cache
+Proxy http://127.0.0.1:8888, workers=8
+GET 127.0.0.1:8080/index.html
+MISS 127.0.0.1:8080/index.html
+DONE bytes=1584 ms=28
+GET style.css/
+MISS style.css/
+GET gradient.png/
+MISS gradient.png/
+ERROR 502 getaddrinfo: nodename nor servname provided, or not known
+GET photo.jpg/
+MISS photo.jpg/
+ERROR 502 getaddrinfo: nodename nor servname provided, or not known
+ERROR 502 getaddrinfo: nodename nor servname provided, or not known
+GET favicon.ico/
+MISS favicon.ico/
+ERROR 502 getaddrinfo: nodename nor servname provided, or not known
+GET 127.0.0.1:8080/index.html
+MISS 127.0.0.1:8080/index.html
+DONE bytes=1584 ms=6
+GET style.css/
+MISS style.css/
+GET gradient.png/
+MISS gradient.png/
+ERROR 502 getaddrinfo: nodename nor servname provided, or not known
+ERROR 502 getaddrinfo: nodename nor servname provided, or not known
+GET photo.jpg/
+MISS photo.jpg/
+ERROR 502 getaddrinfo: nodename nor servname provided, or not known
+GET 127.0.0.1:8080/index.html
+HIT 127.0.0.1:8080/index.html
+DONE bytes=1584 ms=0
+GET style.css/
+MISS style.css/
+ERROR 502 getaddrinfo: nodename nor servname provided, or not known
+GET gradient.png/
+MISS gradient.png/
+ERROR 502 getaddrinfo: nodename nor servname provided, or not known
+GET photo.jpg/
+MISS photo.jpg/
+ERROR 502 getaddrinfo: nodename nor servname provided, or not known
+GET 127.0.0.1:8080/index.html
+HIT 127.0.0.1:8080/index.html
+DONE bytes=1584 ms=0
+GET style.css/
+MISS style.css/
+ERROR 502 getaddrinfo: nodename nor servname provided, or not known
+GET gradient.png/
+MISS gradient.png/
+ERROR 502 getaddrinfo: nodename nor servname provided, or not known
+GET photo.jpg/
+MISS photo.jpg/
+ERROR 502 getaddrinfo: nodename nor servname provided, or not known

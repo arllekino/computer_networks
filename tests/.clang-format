@@ -1,0 +1,13 @@
+BasedOnStyle: LLVM
+IndentWidth: 4
+ColumnLimit: 120
+BreakBeforeBraces: Allman
+AllowShortBlocksOnASingleLine: Empty
+AllowShortFunctionsOnASingleLine: Empty
+AllowShortLambdasOnASingleLine: Empty
+BreakConstructorInitializers: BeforeComma
+BreakBeforeBinaryOperators: All
+AccessModifierOffset: -4
+NamespaceIndentation: None
+PointerAlignment: Left
+InsertBraces: true

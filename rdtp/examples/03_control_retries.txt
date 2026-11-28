@@ -1,0 +1,74 @@
+bytes=5120 sha256=4345361085c730756d843f13849c50a996fe2f1fac3a7ac05fb063bb743a423e
+Побайтовое сравнение: OK
+
+SENDER
+SEND type=1 seq=0 delay=0ms
+TIMEOUT control
+SEND type=1 seq=0 delay=0ms
+RECV type=2 seq=0
+START: 5120 байт, 5 пакетов, SR window=16
+SEND type=3 seq=0 delay=0ms
+SEND type=3 seq=1 delay=0ms
+SEND type=3 seq=2 delay=0ms
+SEND type=3 seq=3 delay=0ms
+SEND type=3 seq=4 delay=0ms
+RECV type=4 seq=2
+ACK seq=2
+Прогресс: 20% (base=0)
+RECV type=4 seq=2
+RECV type=4 seq=3
+ACK seq=3
+Прогресс: 40% (base=0)
+RECV type=4 seq=4
+ACK seq=4
+Прогресс: 60% (base=0)
+TIMEOUT seq=0
+SEND type=3 seq=0 delay=0ms
+TIMEOUT seq=1
+SEND type=3 seq=1 delay=0ms
+RECV type=4 seq=0
+ACK seq=0
+Прогресс: 80% (base=1)
+RECV type=4 seq=1
+ACK seq=1
+Прогресс: 100% (base=5)
+SEND type=5 seq=5 delay=0ms
+TIMEOUT control
+SEND type=5 seq=5 delay=0ms
+RECV type=6 seq=5
+Готово: 5120 байт за 0.187 с, 26.803 KiB/s, повторов DATA: 2
+Датаграмм отправлено (с повторами): 11, симулировано потерь: 0 (0.000%)
+
+RECEIVER
+Ожидание START
+RECV type=1 seq=0
+START: 5120 байт, window=16
+SEND type=2 seq=0 delay=0ms
+RECV type=1 seq=0
+SEND type=2 seq=0 delay=0ms
+RECV type=3 seq=1
+SEND type=4 seq=1 delay=0ms
+WINDOW base=0
+RECV type=3 seq=2
+SEND type=4 seq=2 delay=0ms
+WINDOW base=0
+RECV type=3 seq=2
+SEND type=4 seq=2 delay=0ms
+WINDOW base=0
+RECV type=3 seq=3
+SEND type=4 seq=3 delay=0ms
+WINDOW base=0
+RECV type=3 seq=4
+SEND type=4 seq=4 delay=0ms
+WINDOW base=0
+RECV type=3 seq=0
+SEND type=4 seq=0 delay=0ms
+WINDOW base=5
+RECV type=3 seq=1
+SEND type=4 seq=1 delay=0ms
+RECV type=5 seq=5
+Файл сохранён: 5120 байт
+SEND type=6 seq=5 delay=0ms
+RECV type=5 seq=5
+SEND type=6 seq=5 delay=0ms
+Датаграмм отправлено (с повторами): 11, симулировано потерь: 0 (0%)

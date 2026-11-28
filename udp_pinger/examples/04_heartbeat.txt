@@ -1,0 +1,13 @@
+Heartbeat server port=12000
+ALIVE 127.0.0.1:54790
+Heartbeat 127.0.0.1:54790 seq=1 gap=0s
+Heartbeat 127.0.0.1:54790 seq=2 gap=1.00054s
+Heartbeat 127.0.0.1:54790 seq=3 gap=1.00004s
+Heartbeat 127.0.0.1:54790 seq=4 gap=1.00048s
+Heartbeat 127.0.0.1:54790 seq=5 gap=1.00094s
+Heartbeat 127.0.0.1:54790 seq=6 gap=1.00056s
+Heartbeat 127.0.0.1:54790 seq=7 gap=1.00004s
+Heartbeat 127.0.0.1:54790 seq=8 gap=1.0003s
+Heartbeat 127.0.0.1:54790 seq=9 gap=1.00006s
+Heartbeat 127.0.0.1:54790 seq=10 gap=1.00138s
+DEAD 127.0.0.1:54790: нет пульса 3000 ms
