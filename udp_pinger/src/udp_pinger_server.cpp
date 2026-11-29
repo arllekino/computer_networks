@@ -1,4 +1,5 @@
-#include "Ping.h"
+#include "Network.h"
+#include "PingServer.h"
 
 int main(int argc, char** argv)
 {
@@ -12,8 +13,8 @@ int main(int argc, char** argv)
         }
         PingConfig config;
         config.Parse(argc, argv, 2);
-        auto pingServer = PingServer();
-        pingServer.Run(Net::Number(argv[1], 1, 65535), config);
+        PingServer pingServer;
+        pingServer.Run(Net::Number(argv[1], 1, Net::kMaxPort), config);
         return 0;
     }
     catch (const std::exception& error)

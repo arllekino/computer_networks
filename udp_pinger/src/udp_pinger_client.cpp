@@ -1,4 +1,5 @@
-#include "Ping.h"
+#include "Network.h"
+#include "PingClient.h"
 
 int main(int argc, char** argv)
 {
@@ -12,8 +13,8 @@ int main(int argc, char** argv)
         }
         PingConfig config;
         config.Parse(argc, argv, 3);
-        auto pingClient = PingClient();
-        pingClient.Run(Net::Resolve(argv[1], Net::Number(argv[2], 1, 65535)), config);
+        PingClient pingClient;
+        pingClient.Run(Net::Resolve(argv[1], Net::Number(argv[2], 1, Net::kMaxPort)), config);
         return Net::stopped ? 1 : 0;
     }
     catch (const std::exception& error)

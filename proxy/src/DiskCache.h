@@ -1,10 +1,11 @@
 #pragma once
 
-#include <atomic>
 #include <ctime>
-#include <filesystem>
 #include <fstream>
-#include <iomanip>
+#include <functional>
+
+#include <atomic>
+#include <filesystem>
 #include <optional>
 
 #include "Http.h"
@@ -26,7 +27,7 @@ public:
         int64_t expires = 0;
         size_t keySize = 0, responseSize = 0;
         if (!std::getline(input, magic) || magic != "PROXY1" || !(input >> expires >> keySize >> responseSize)
-            || input.get() != '\n' || keySize != key.size() || keySize > Http::kMaxHeader + 1024
+            || input.get() != '\n' || keySize != key.size() || keySize > Http::kMaxHeader + kKeyOverheadLimit
             || responseSize > Http::kMaxObject + Http::kMaxHeader || expires <= std::time(nullptr))
         {
             return std::nullopt;
@@ -74,9 +75,11 @@ public:
     }
 
 private:
+    static constexpr size_t kKeyOverheadLimit = Net::kKiB;
+
     int Lifetime(const Http::Response& response) const
     {
-        if (response.status != 200 || response.headers.count("set-cookie") || response.headers.count("vary")
+        if (response.status != Http::kOk || response.headers.count("set-cookie") || response.headers.count("vary")
             || response.headers.count("content-range"))
         {
             return 0;
@@ -133,7 +136,7 @@ private:
         }
         else if (response.headers.count("expires"))
         {
-            return 0; // no HTTP-date freshness calculation
+            return 0;
         }
         if (response.headers.count("age"))
         {
@@ -151,15 +154,7 @@ private:
 
     std::filesystem::path Path(const std::string& key) const
     {
-        // The full key is also stored and compared: a hash collision is a miss.
-        uint64_t hash = 14695981039346656037ull;
-        for (unsigned char ch : key)
-        {
-            hash = (hash ^ ch) * 1099511628211ull;
-        }
-        std::ostringstream name;
-        name << std::hex << std::setw(16) << std::setfill('0') << hash << ".cache";
-        return m_directory / name.str();
+        return m_directory / (std::to_string(std::hash<std::string>{}(key)) + ".cache");
     }
 
     std::filesystem::path m_directory;

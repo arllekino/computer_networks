@@ -20,6 +20,13 @@
 
 namespace Net
 {
+inline constexpr int kMaxPort = 65535;
+inline constexpr int kPercentScale = 100;
+inline constexpr int kPollIntervalMs = 200;
+inline constexpr int kMillisecondsPerSecond = 1000;
+inline constexpr int kMicrosecondsPerMillisecond = 1000;
+inline constexpr int kKiB = 1024;
+
 using Clock = std::chrono::steady_clock;
 inline volatile std::sig_atomic_t stopped = 0;
 
@@ -154,7 +161,7 @@ inline bool Wait(int fd, short events, Clock::time_point deadline)
             return false;
         }
         pollfd descriptor{fd, events, 0};
-        int ready = poll(&descriptor, 1, static_cast<int>(std::min<int64_t>(left + 1, 200)));
+        int ready = poll(&descriptor, 1, static_cast<int>(std::min<int64_t>(left + 1, kPollIntervalMs)));
         if (ready < 0 && errno != EINTR)
         {
             throw Error("poll");

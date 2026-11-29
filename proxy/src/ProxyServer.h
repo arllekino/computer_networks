@@ -7,51 +7,7 @@
 #include <thread>
 
 #include "DiskCache.h"
-
-struct ProxyConfig
-{
-    int port = 8888;
-    int workers = 8;
-    int timeoutMs = 5000;
-    int ttl = 60;
-    std::string cache = "cache";
-
-    void Parse(int argc, char** argv)
-    {
-        if (argc > 1)
-        {
-            port = Net::Number(argv[1], 1, 65535);
-        }
-        for (int i = 2; i < argc; ++i)
-        {
-            std::string option = argv[i];
-            if (++i == argc)
-            {
-                throw std::runtime_error("Нет значения для " + option);
-            }
-            if (option == "--workers")
-            {
-                workers = Net::Number(argv[i], 1, 64);
-            }
-            else if (option == "--timeout-ms")
-            {
-                timeoutMs = Net::Number(argv[i], 10, 60000);
-            }
-            else if (option == "--ttl")
-            {
-                ttl = Net::Number(argv[i], 0, 86400);
-            }
-            else if (option == "--cache")
-            {
-                cache = argv[i];
-            }
-            else
-            {
-                throw std::runtime_error("Неизвестный параметр: " + option);
-            }
-        }
-    }
-};
+#include "ProxyConfig.h"
 
 class ProxyServer
 {
@@ -67,24 +23,12 @@ public:
         auto listener = Net::Create(SOCK_STREAM);
         Net::Bind(listener.Get(), m_config.port, true);
         Net::NonBlocking(listener.Get());
-        if (listen(listener.Get(), 64) < 0)
+        if (listen(listener.Get(), kListenBacklog) < 0)
         {
             throw Net::Error("listen");
         }
         std::vector<std::thread> workers;
-        auto finish = [&]
-        {
-            {
-                std::lock_guard<std::mutex> lock(m_queueMutex);
-                m_finished = true;
-                m_queue.clear();
-            }
-            m_condition.notify_all();
-            for (auto& worker : workers)
-            {
-                worker.join();
-            }
-        };
+
         try
         {
             for (int i = 0; i < m_config.workers; ++i)
@@ -99,7 +43,8 @@ public:
                 + ", workers=" + std::to_string(m_config.workers));
             while (!Net::stopped)
             {
-                if (!Net::Wait(listener.Get(), POLLIN, Net::Clock::now() + std::chrono::milliseconds(200)))
+                if (!Net::Wait(listener.Get(), POLLIN,
+                               Net::Clock::now() + std::chrono::milliseconds(kAcceptPollIntervalMs)))
                 {
                     continue;
                 }
@@ -114,9 +59,9 @@ public:
                 }
                 Net::NonBlocking(client.Get());
                 std::lock_guard<std::mutex> lock(m_queueMutex);
-                if (m_queue.size() >= 64)
+                if (m_queue.size() >= kMaxQueuedClients)
                 {
-                    ++m_rejected; // bounded queue; closing the socket applies backpressure
+                    ++m_rejected;
                     continue;
                 }
                 m_queue.push_back(std::move(client));
@@ -125,16 +70,21 @@ public:
         }
         catch (...)
         {
-            finish();
+            StopWorkers(workers);
             throw;
         }
-        finish();
+        StopWorkers(workers);
         Log("Статистика: запросов=" + std::to_string(m_requests) + " HIT=" + std::to_string(m_hits)
             + " MISS=" + std::to_string(m_misses) + " ошибок=" + std::to_string(m_errors)
             + " отклонено=" + std::to_string(m_rejected));
     }
 
 private:
+    static constexpr int kListenBacklog = 64;
+    static constexpr size_t kMaxQueuedClients = 64;
+    static constexpr int kAcceptPollIntervalMs = 200;
+    static constexpr int kErrorResponseTimeoutMs = 200;
+
     void Log(const std::string& message)
     {
         std::lock_guard<std::mutex> lock(m_logMutex);
@@ -159,6 +109,20 @@ private:
             m_queue.pop_front();
             lock.unlock();
             Serve(client.Get());
+        }
+    }
+
+    void StopWorkers(std::vector<std::thread>& workers)
+    {
+        {
+            std::lock_guard<std::mutex> lock(m_queueMutex);
+            m_finished = true;
+            m_queue.clear();
+        }
+        m_condition.notify_all();
+        for (auto& worker : workers)
+        {
+            worker.join();
         }
     }
 
@@ -217,11 +181,11 @@ private:
         {
             ++m_errors;
             auto* httpError = dynamic_cast<const HttpError*>(&error);
-            int status = httpError ? httpError->status : 502;
-            std::string reason = status == 400   ? "Bad Request"
-                                 : status == 501 ? "Not Implemented"
-                                 : status == 504 ? "Gateway Timeout"
-                                                 : "Bad Gateway";
+            int status = httpError ? httpError->status : Http::kBadGateway;
+            std::string reason = status == Http::kBadRequest       ? "Bad Request"
+                                 : status == Http::kNotImplemented ? "Not Implemented"
+                                 : status == Http::kGatewayTimeout ? "Gateway Timeout"
+                                                                   : "Bad Gateway";
             Log("ERROR " + std::to_string(status) + " " + error.what());
             try
             {
@@ -229,7 +193,7 @@ private:
                     client,
                     Http::Response{status, reason, {{"content-type", "text/plain; charset=utf-8"}}, reason + "\n"}
                         .Encode(),
-                    Net::Clock::now() + std::chrono::milliseconds(200));
+                    Net::Clock::now() + std::chrono::milliseconds(kErrorResponseTimeoutMs));
             }
             catch (const std::exception&)
             {

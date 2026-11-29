@@ -12,7 +12,7 @@ int main(int argc, char** argv)
         }
         RdtConfig config;
         config.Parse(argc, argv, 4);
-        Sender(config, Net::Resolve(argv[1], Net::Number(argv[2], 1, 65535))).Run(argv[3]);
+        Sender(config, Net::Resolve(argv[1], Net::Number(argv[2], 1, Net::kMaxPort))).Run(argv[3]);
         return 0;
     }
     catch (const std::exception& error)

@@ -1,8 +1,9 @@
 #pragma once
 
 #include <filesystem>
-#include <fstream>
 #include <iomanip>
+
+#include <fstream>
 #include <map>
 
 #include "Channel.h"
@@ -38,82 +39,31 @@ public:
                  PacketType::StartAck);
         std::cout << "START: " << size << " байт, " << count << " пакетов, SR window=" << m_config.window << std::endl;
 
-        uint32_t base = 0;
-        uint32_t next = 0;
-        uint64_t acknowledged = 0;
-        int lastProgress = -1;
-        std::map<uint32_t, Flight> window;
-        while (base < count && !Net::stopped)
+        WindowState state;
+        while (state.base < count && !Net::stopped)
         {
-            while (next < count && next - base < static_cast<uint32_t>(m_config.window))
-            {
-                std::string payload(Packet::kPayloadSize, '\0');
-                size_t expected = static_cast<size_t>(
-                    std::min<uint64_t>(Packet::kPayloadSize, size - uint64_t(next) * Packet::kPayloadSize));
-                input.read(payload.data(), static_cast<std::streamsize>(expected));
-                if (static_cast<size_t>(input.gcount()) != expected)
-                {
-                    throw std::runtime_error("Ошибка чтения файла");
-                }
-                payload.resize(expected);
-                Flight flight{{PacketType::Data, m_session, next, std::move(payload)}, {}, 0, false};
-                Transmit(flight);
-                window.emplace(next++, std::move(flight));
-            }
-
-            auto deadline = Net::Clock::now() + std::chrono::milliseconds(m_config.timeoutMs);
-            for (auto& [sequence, flight] : window)
-            {
-                if (!flight.acked)
-                {
-                    deadline = std::min(deadline, flight.sent + std::chrono::milliseconds(m_config.timeoutMs));
-                }
-            }
-            auto reply = m_channel.Receive(deadline);
-            if (reply && Net::SamePeer(reply->second, m_peer) && reply->first.session == m_session
-                && reply->first.type == PacketType::Ack && reply->first.payload.empty())
-            {
-                auto found = window.find(reply->first.sequence);
-                if (found != window.end() && !found->second.acked)
-                {
-                    found->second.acked = true;
-                    acknowledged += found->second.packet.payload.size();
-                    m_channel.Log("ACK seq=" + std::to_string(found->first));
-                }
-            }
-            while (!window.empty() && window.begin()->second.acked)
-            {
-                window.erase(window.begin());
-                ++base;
-            }
-            for (auto& [sequence, flight] : window)
-            {
-                if (!flight.acked && Net::Clock::now() - flight.sent >= std::chrono::milliseconds(m_config.timeoutMs))
-                {
-                    m_channel.Log("TIMEOUT seq=" + std::to_string(sequence));
-                    ++m_retransmissions;
-                    Transmit(flight);
-                }
-            }
-            int progress = size ? static_cast<int>(acknowledged * 100 / size) : 100;
-            if (progress / 10 != lastProgress)
-            {
-                lastProgress = progress / 10;
-                std::cout << "Прогресс: " << progress << "% (base=" << base << ")" << std::endl;
-            }
+            FillWindow(input, size, count, state);
+            ReceiveAcknowledgement(state);
+            AdvanceWindow(state);
+            ReportProgress(size, state);
         }
+
         if (Net::stopped)
         {
             throw std::runtime_error("Передача прервана");
         }
         Exchange({PacketType::Fin, m_session, static_cast<uint32_t>(count), {}}, PacketType::FinAck);
         double seconds = std::chrono::duration<double>(Net::Clock::now() - started).count();
-        std::cout << std::fixed << std::setprecision(3) << "Готово: " << size << " байт за " << seconds << " с, "
-                  << size / seconds / 1024 << " KiB/s, повторов DATA: " << m_retransmissions << '\n';
+        std::cout << std::fixed << std::setprecision(kStatisticsPrecision) << "Готово: " << size << " байт за "
+                  << seconds << " с, " << size / seconds / Net::kKiB << " KiB/s, повторов DATA: " << m_retransmissions
+                  << '\n';
         m_channel.Statistics();
     }
 
 private:
+    static constexpr int kProgressStep = 10;
+    static constexpr int kStatisticsPrecision = 3;
+
     struct Flight
     {
         Packet packet;
@@ -121,6 +71,83 @@ private:
         int attempts;
         bool acked;
     };
+
+    struct WindowState
+    {
+        uint32_t base = 0;
+        uint32_t next = 0;
+        uint64_t acknowledged = 0;
+        int lastProgress = -1;
+        std::map<uint32_t, Flight> window;
+    };
+
+    void FillWindow(std::ifstream& input, uint64_t size, uint64_t count, WindowState& state)
+    {
+        while (state.next < count && state.next - state.base < static_cast<uint32_t>(m_config.window))
+        {
+            std::string payload(Packet::kPayloadSize, '\0');
+            size_t expected = static_cast<size_t>(
+                std::min<uint64_t>(Packet::kPayloadSize, size - uint64_t(state.next) * Packet::kPayloadSize));
+            input.read(payload.data(), static_cast<std::streamsize>(expected));
+            if (static_cast<size_t>(input.gcount()) != expected)
+            {
+                throw std::runtime_error("Ошибка чтения файла");
+            }
+            payload.resize(expected);
+            Flight flight{{PacketType::Data, m_session, state.next, std::move(payload)}, {}, 0, false};
+            Transmit(flight);
+            state.window.emplace(state.next++, std::move(flight));
+        }
+    }
+    void ReceiveAcknowledgement(WindowState& state)
+    {
+        auto deadline = Net::Clock::now() + std::chrono::milliseconds(m_config.timeoutMs);
+        for (auto& [sequence, flight] : state.window)
+        {
+            if (!flight.acked)
+            {
+                deadline = std::min(deadline, flight.sent + std::chrono::milliseconds(m_config.timeoutMs));
+            }
+        }
+        auto reply = m_channel.Receive(deadline);
+        if (reply && Net::SamePeer(reply->second, m_peer) && reply->first.session == m_session
+            && reply->first.type == PacketType::Ack && reply->first.payload.empty())
+        {
+            auto found = state.window.find(reply->first.sequence);
+            if (found != state.window.end() && !found->second.acked)
+            {
+                found->second.acked = true;
+                state.acknowledged += found->second.packet.payload.size();
+                m_channel.Log("ACK seq=" + std::to_string(found->first));
+            }
+        }
+    }
+    void AdvanceWindow(WindowState& state)
+    {
+        while (!state.window.empty() && state.window.begin()->second.acked)
+        {
+            state.window.erase(state.window.begin());
+            ++state.base;
+        }
+        for (auto& [sequence, flight] : state.window)
+        {
+            if (!flight.acked && Net::Clock::now() - flight.sent >= std::chrono::milliseconds(m_config.timeoutMs))
+            {
+                m_channel.Log("TIMEOUT seq=" + std::to_string(sequence));
+                ++m_retransmissions;
+                Transmit(flight);
+            }
+        }
+    }
+    void ReportProgress(uint64_t size, WindowState& state)
+    {
+        int progress = size ? static_cast<int>(state.acknowledged * Net::kPercentScale / size) : Net::kPercentScale;
+        if (progress / kProgressStep != state.lastProgress)
+        {
+            state.lastProgress = progress / kProgressStep;
+            std::cout << "Прогресс: " << progress << "% (base=" << state.base << ")" << std::endl;
+        }
+    }
 
     void Transmit(Flight& flight)
     {

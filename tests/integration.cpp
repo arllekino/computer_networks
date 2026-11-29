@@ -9,7 +9,7 @@
 
 #include "DiskCache.h"
 #include "Packet.h"
-#include "Ping.h"
+#include "ReceivedFile.h"
 
 extern char** environ;
 using namespace std::chrono_literals;
@@ -427,4 +427,33 @@ TEST_CASE("Proxy handles chunked, truncated responses, timeout and concurrent cl
             REQUIRE(response.get().ends_with("\r\n\r\nOK"));
         }
     }
+}
+
+TEST_CASE("Received file replaces destination only after commit", "[rdtp]")
+{
+    TemporaryDirectory directory;
+    auto destination = directory.path / "destination";
+    Write(destination, "original");
+    SECTION("unfinished transfer")
+    {
+        {
+            ReceivedFile file(destination.string());
+            file.Open();
+            file.Write("partial");
+            REQUIRE(Read(destination) == "original");
+        }
+        REQUIRE(Read(destination) == "original");
+    }
+    SECTION("completed transfer")
+    {
+        {
+            ReceivedFile file(destination.string());
+            file.Open();
+            file.Write(std::string("a\0b", 3));
+            file.Commit();
+        }
+        REQUIRE(Read(destination) == std::string("a\0b", 3));
+    }
+    REQUIRE(std::distance(std::filesystem::directory_iterator(directory.path), std::filesystem::directory_iterator())
+            == 1);
 }

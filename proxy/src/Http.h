@@ -1,9 +1,11 @@
 #pragma once
 
 #include <cctype>
+#include <cstdint>
 #include <map>
 #include <set>
 #include <sstream>
+#include <string_view>
 #include <vector>
 
 #include "Network.h"
@@ -21,8 +23,25 @@ public:
 
 namespace Http
 {
-constexpr size_t kMaxHeader = 32768;
-constexpr size_t kMaxObject = 64 * 1024 * 1024;
+inline constexpr int kPort = 80;
+inline constexpr int kOk = 200;
+inline constexpr int kNoContent = 204;
+inline constexpr int kNotModified = 304;
+inline constexpr int kBadRequest = 400;
+inline constexpr int kNotImplemented = 501;
+inline constexpr int kBadGateway = 502;
+inline constexpr int kGatewayTimeout = 504;
+inline constexpr int kLastStatus = 599;
+inline constexpr unsigned char kFirstPrintableCharacter = 32;
+inline constexpr unsigned char kDeleteCharacter = 127;
+inline constexpr size_t kReceiveBufferSize = 16 * Net::kKiB;
+inline constexpr size_t kMaxChunkSizeDigits = sizeof(uint32_t) * 2;
+inline constexpr int kHexBase = 16;
+inline constexpr std::string_view kScheme = "http://";
+inline constexpr std::string_view kLineEnd = "\r\n";
+inline constexpr std::string_view kHeaderEnd = "\r\n\r\n";
+constexpr size_t kMaxHeader = 32 * Net::kKiB;
+constexpr size_t kMaxObject = 64 * Net::kKiB * Net::kKiB;
 using Headers = std::map<std::string, std::string>;
 
 inline std::string Lower(std::string text)
@@ -83,7 +102,7 @@ inline Headers ParseHeaders(std::istringstream& stream, int error)
         std::string value = Trim(line.substr(colon + 1));
         for (unsigned char ch : value)
         {
-            if ((ch < 32 && ch != '\t') || ch == 127)
+            if ((ch < kFirstPrintableCharacter && ch != '\t') || ch == kDeleteCharacter)
             {
                 throw HttpError(error, "Управляющий символ в заголовке");
             }
@@ -118,9 +137,9 @@ inline bool ReadMore(int fd, std::string& buffer, Net::Clock::time_point deadlin
     {
         if (!Net::Wait(fd, POLLIN, deadline))
         {
-            throw HttpError(504, "Тайм-аут чтения");
+            throw HttpError(kGatewayTimeout, "Тайм-аут чтения");
         }
-        char bytes[16384];
+        char bytes[kReceiveBufferSize];
         ssize_t count = recv(fd, bytes, sizeof(bytes), 0);
         if (count < 0 && (errno == EINTR || errno == EAGAIN || errno == EWOULDBLOCK))
         {
@@ -137,7 +156,7 @@ inline bool ReadMore(int fd, std::string& buffer, Net::Clock::time_point deadlin
         buffer.append(bytes, static_cast<size_t>(count));
         if (buffer.size() > kMaxObject + kMaxHeader)
         {
-            throw HttpError(502, "Объект превышает 64 MiB");
+            throw HttpError(kBadGateway, "Объект превышает 64 MiB");
         }
         return true;
     }
@@ -147,14 +166,14 @@ inline size_t ReadHeader(int fd, std::string& buffer, Net::Clock::time_point dea
 {
     while (true)
     {
-        size_t end = buffer.find("\r\n\r\n");
+        size_t end = buffer.find(kHeaderEnd);
         if (end != std::string::npos)
         {
-            if (end + 4 > kMaxHeader)
+            if (end + kHeaderEnd.size() > kMaxHeader)
             {
                 throw HttpError(error, "Слишком большой заголовок");
             }
-            return end + 4;
+            return end + kHeaderEnd.size();
         }
         if (buffer.size() > kMaxHeader)
         {
@@ -170,7 +189,7 @@ inline size_t ReadHeader(int fd, std::string& buffer, Net::Clock::time_point dea
 struct Request
 {
     std::string host;
-    int port = 80;
+    int port = kPort;
     std::string authority;
     std::string path;
     std::string upstream;
@@ -182,32 +201,32 @@ struct Request
 inline Request ReadRequest(int fd, Net::Clock::time_point deadline)
 {
     std::string raw;
-    size_t end = ReadHeader(fd, raw, deadline, 400);
-    std::istringstream stream(raw.substr(0, end - 2));
+    size_t end = ReadHeader(fd, raw, deadline, kBadRequest);
+    std::istringstream stream(raw.substr(0, end - kLineEnd.size()));
     std::string method, target, version, extra, line;
     std::getline(stream, line);
     if (line.empty() || line.back() != '\r')
     {
-        throw HttpError(400, "Некорректная строка запроса");
+        throw HttpError(kBadRequest, "Некорректная строка запроса");
     }
     line.pop_back();
     std::istringstream first(line);
     if (!(first >> method >> target >> version) || (first >> extra) || (version != "HTTP/1.0" && version != "HTTP/1.1"))
     {
-        throw HttpError(400, "Некорректная строка запроса");
+        throw HttpError(kBadRequest, "Некорректная строка запроса");
     }
     if (method != "GET")
     {
-        throw HttpError(501, "Поддерживается GET по HTTP");
+        throw HttpError(kNotImplemented, "Поддерживается GET по HTTP");
     }
-    Headers headers = ParseHeaders(stream, 400);
+    Headers headers = ParseHeaders(stream, kBadRequest);
     if (headers.count("transfer-encoding") || (headers.count("content-length") && headers.at("content-length") != "0"))
     {
-        throw HttpError(400, "Тело GET не поддерживается");
+        throw HttpError(kBadRequest, "Тело GET не поддерживается");
     }
-    if (target.starts_with("http://"))
+    if (target.starts_with(kScheme))
     {
-        target.erase(0, 7);
+        target.erase(0, kScheme.size());
     }
     else if (target.starts_with('/') && !target.starts_with("//"))
     {
@@ -215,17 +234,17 @@ inline Request ReadRequest(int fd, Net::Clock::time_point deadline)
     }
     else
     {
-        throw HttpError(400, "Ожидался http://host/path или /host/path");
+        throw HttpError(kBadRequest, "Ожидался http://host/path или /host/path");
     }
     if (target.empty() || target.find_first_of("\r\n\t #@") != std::string::npos)
     {
-        throw HttpError(400, "Некорректный URL");
+        throw HttpError(kBadRequest, "Некорректный URL");
     }
     for (unsigned char ch : target)
     {
-        if (ch < 32 || ch == 127)
+        if (ch < kFirstPrintableCharacter || ch == kDeleteCharacter)
         {
-            throw HttpError(400, "Некорректный URL");
+            throw HttpError(kBadRequest, "Некорректный URL");
         }
     }
     Request request;
@@ -237,17 +256,17 @@ inline Request ReadRequest(int fd, Net::Clock::time_point deadline)
     if (request.host.empty()
         || request.host.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789.-") != std::string::npos)
     {
-        throw HttpError(400, "Некорректный хост (поддерживается IPv4/DNS)");
+        throw HttpError(kBadRequest, "Некорректный хост (поддерживается IPv4/DNS)");
     }
     if (colon != std::string::npos)
     {
         try
         {
-            request.port = Net::Number(request.authority.substr(colon + 1), 1, 65535);
+            request.port = Net::Number(request.authority.substr(colon + 1), 1, Net::kMaxPort);
         }
         catch (const std::exception&)
         {
-            throw HttpError(400, "Некорректный порт");
+            throw HttpError(kBadRequest, "Некорректный порт");
         }
     }
     auto hop = HopHeaders(headers);
@@ -322,71 +341,71 @@ inline std::string DecodeChunks(int fd, std::string buffer, Net::Clock::time_poi
         {
             if (!ReadMore(fd, buffer, deadline))
             {
-                throw HttpError(502, "Обрезанный chunked-ответ");
+                throw HttpError(kBadGateway, "Обрезанный chunked-ответ");
             }
         }
     };
     while (true)
     {
         size_t end;
-        while ((end = buffer.find("\r\n", offset)) == std::string::npos)
+        while ((end = buffer.find(kLineEnd, offset)) == std::string::npos)
         {
             if (buffer.size() - offset > kMaxHeader)
             {
-                throw HttpError(502, "Слишком длинный chunk");
+                throw HttpError(kBadGateway, "Слишком длинный chunk");
             }
             if (!ReadMore(fd, buffer, deadline))
             {
-                throw HttpError(502, "Обрезанный chunk");
+                throw HttpError(kBadGateway, "Обрезанный chunk");
             }
         }
         std::string number = buffer.substr(offset, end - offset);
         number = number.substr(0, number.find(';'));
         if (number.empty() || number.find_first_not_of("0123456789abcdefABCDEF") != std::string::npos
-            || number.size() > 8)
+            || number.size() > kMaxChunkSizeDigits)
         {
-            throw HttpError(502, "Некорректный размер chunk");
+            throw HttpError(kBadGateway, "Некорректный размер chunk");
         }
-        size_t size = std::stoull(number, nullptr, 16);
-        offset = end + 2;
+        size_t size = std::stoull(number, nullptr, kHexBase);
+        offset = end + kLineEnd.size();
         if (!size)
         {
             size_t trailerStart = offset;
             while (true)
             {
-                while ((end = buffer.find("\r\n", offset)) == std::string::npos)
+                while ((end = buffer.find(kLineEnd, offset)) == std::string::npos)
                 {
                     if (buffer.size() - trailerStart > kMaxHeader)
                     {
-                        throw HttpError(502, "Слишком большой trailer");
+                        throw HttpError(kBadGateway, "Слишком большой trailer");
                     }
                     if (!ReadMore(fd, buffer, deadline))
                     {
-                        throw HttpError(502, "Обрезанный trailer");
+                        throw HttpError(kBadGateway, "Обрезанный trailer");
                     }
                 }
                 if (end == offset)
                 {
                     return body;
                 }
-                offset = end + 2;
+                offset = end + kLineEnd.size();
                 if (offset - trailerStart > kMaxHeader)
                 {
-                    throw HttpError(502, "Слишком большой trailer");
+                    throw HttpError(kBadGateway, "Слишком большой trailer");
                 }
             }
         }
         if (size > kMaxObject - body.size())
         {
-            throw HttpError(502, "Слишком большой объект");
+            throw HttpError(kBadGateway, "Слишком большой объект");
         }
-        require(offset + size + 2);
-        if (buffer.compare(offset + size, 2, "\r\n") != 0)
+        require(offset + size + kLineEnd.size());
+        if (buffer.compare(offset + size, kLineEnd.size(), kLineEnd) != 0)
         {
-            throw HttpError(502, "Некорректный chunk");
+            throw HttpError(kBadGateway, "Некорректный chunk");
         }
         body.append(buffer, offset, size);
-        offset += size + 2;
+        offset += size + kLineEnd.size();
     }
 }
 
@@ -395,34 +414,34 @@ inline Response Fetch(const Request& request, Net::Clock::time_point deadline)
     auto upstream = Net::Connect(request.host, request.port, deadline);
     Net::SendAll(upstream.Get(), request.upstream, deadline);
     std::string raw;
-    size_t end = ReadHeader(upstream.Get(), raw, deadline, 502);
-    std::istringstream stream(raw.substr(0, end - 2));
+    size_t end = ReadHeader(upstream.Get(), raw, deadline, kBadGateway);
+    std::istringstream stream(raw.substr(0, end - kLineEnd.size()));
     std::string line, version;
     std::getline(stream, line);
     if (line.empty() || line.back() != '\r')
     {
-        throw HttpError(502, "Некорректный статус");
+        throw HttpError(kBadGateway, "Некорректный статус");
     }
     line.pop_back();
     std::istringstream first(line);
     Response response{};
     if (!(first >> version >> response.status) || (version != "HTTP/1.0" && version != "HTTP/1.1")
-        || response.status < 200 || response.status > 599)
+        || response.status < kOk || response.status > kLastStatus)
     {
-        throw HttpError(502, "Некорректный статус origin");
+        throw HttpError(kBadGateway, "Некорректный статус origin");
     }
     std::getline(first, response.reason);
     response.reason = Trim(response.reason);
     for (unsigned char ch : response.reason)
     {
-        if (ch < 32 || ch == 127)
+        if (ch < kFirstPrintableCharacter || ch == kDeleteCharacter)
         {
-            throw HttpError(502, "Некорректный статус");
+            throw HttpError(kBadGateway, "Некорректный статус");
         }
     }
-    response.headers = ParseHeaders(stream, 502);
+    response.headers = ParseHeaders(stream, kBadGateway);
     response.body = raw.substr(end);
-    if (response.status == 204 || response.status == 304)
+    if (response.status == kNoContent || response.status == kNotModified)
     {
         response.body.clear();
         return response;
@@ -431,7 +450,7 @@ inline Response Fetch(const Request& request, Net::Clock::time_point deadline)
     {
         if (response.headers.count("content-length") || Lower(response.headers.at("transfer-encoding")) != "chunked")
         {
-            throw HttpError(502, "Неоднозначная длина ответа");
+            throw HttpError(kBadGateway, "Неоднозначная длина ответа");
         }
         response.body = DecodeChunks(upstream.Get(), std::move(response.body), deadline);
     }
@@ -444,18 +463,18 @@ inline Response Fetch(const Request& request, Net::Clock::time_point deadline)
         }
         catch (const std::exception&)
         {
-            throw HttpError(502, "Некорректный Content-Length");
+            throw HttpError(kBadGateway, "Некорректный Content-Length");
         }
         while (response.body.size() < length)
         {
             if (!ReadMore(upstream.Get(), response.body, deadline))
             {
-                throw HttpError(502, "Обрезанное тело ответа");
+                throw HttpError(kBadGateway, "Обрезанное тело ответа");
             }
         }
         if (response.body.size() != length)
         {
-            throw HttpError(502, "Лишние данные в ответе");
+            throw HttpError(kBadGateway, "Лишние данные в ответе");
         }
     }
     else
@@ -466,7 +485,7 @@ inline Response Fetch(const Request& request, Net::Clock::time_point deadline)
     }
     if (response.body.size() > kMaxObject)
     {
-        throw HttpError(502, "Слишком большой объект");
+        throw HttpError(kBadGateway, "Слишком большой объект");
     }
     return response;
 }
